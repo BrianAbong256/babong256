@@ -78,8 +78,10 @@
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--black:#0d0c0a;--deep:#1a1712;--earth:#2c2618;--bark:#3d3325;--orange:#f6af18;--sand:#c8a96e;--muted:#8a7a62;--white:#faf7f2;}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-family:"Montserrat",sans-serif;cursor:none}
+/* A11Y: --muted lightened from #8a7a62 to meet 4.5:1 contrast on all dark surfaces */
+:root{--black:#0d0c0a;--deep:#1a1712;--earth:#2c2618;--bark:#3d3325;--orange:#f6af18;--sand:#c8a96e;--muted:#a8987f;--white:#faf7f2;}
+/* A11Y: native cursor is no longer hidden */
+html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-family:"Montserrat",sans-serif}
 
 /* CURSOR */
 .cursor{position:fixed;width:12px;height:12px;background:var(--orange);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference}
@@ -90,10 +92,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
 .panel{width:100vw;height:100vh;flex-shrink:0;position:relative;overflow:hidden;contain:paint;isolation:isolate}
 
 /* NAV */
-#nav{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:100;align-items:center}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--muted);cursor:pointer;border:none;padding:0;transition:all .35s}
-.dot.active{background:var(--orange);width:24px;border-radius:3px}
-.dot:hover{background:var(--sand)}
+#nav{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;gap:0;z-index:100;align-items:center}
+/* A11Y: each dot is now a 24x24 button (WCAG 2.5.8 target size); the visible dot is drawn by ::before */
+.dot{width:24px;height:24px;background:none;cursor:pointer;border:none;padding:0;position:relative}
+.dot::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:50%;background:var(--muted);transition:all .35s}
+.dot.active::before{background:var(--orange);width:24px;border-radius:3px}
+.dot:hover::before{background:var(--sand)}
 .arrow{position:fixed;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;z-index:100;padding:1rem;color:var(--muted);transition:color .3s}
 .arrow:hover{color:var(--orange)}
 #prev{left:1.2rem}#next{right:1.2rem}
@@ -172,7 +176,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
 .p-about h2{font-size:clamp(1.8rem,3.5vw,3rem);color:var(--white);margin-bottom:1.25rem}
 .p-about h2 em,.p-services h2 em,.p-work h2 em,.p-skills h2 em,.p-contact h2 em{color:var(--orange);font-style:italic}
 .p-about p{color:var(--muted);font-weight:300;font-size:.9rem;line-height:1.85;max-width:490px;margin-bottom:.9rem}
-.orgs{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.55rem}
+.orgs{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.55rem;list-style:none}
 .org-pill{background:var(--earth);border:1px solid var(--bark);color:var(--sand);font-size:.62rem;letter-spacing:.1em;padding:.32rem .85rem;border-radius:2px;font-family:"Montserrat",sans-serif;text-transform:uppercase;opacity:0}
 .org-pill.visible{opacity:1}
 
@@ -203,10 +207,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
 .p-work{background:var(--earth)}
 .p-work .inner{position:absolute;inset:0;padding:3rem;display:flex;flex-direction:column;justify-content:center}
 .p-work h2{font-size:clamp(1.8rem,3.5vw,2.8rem);color:var(--white);margin-bottom:.25rem}
-.work-list{margin-top:1.5rem;display:flex;flex-direction:column}
-.work-item{border-top:1px solid var(--bark);padding:1rem 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:padding-left .25s}
+/* A11Y: work items are now real <button>s inside a <ul> */
+.work-list{margin-top:1.5rem;display:flex;flex-direction:column;list-style:none}
+.work-item{width:100%;background:none;border:0;border-top:1px solid var(--bark);padding:1rem 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:padding-left .25s;font:inherit;color:inherit;text-align:left}
 .work-item:hover{padding-left:.5rem}
-.work-item:last-child{border-bottom:1px solid var(--bark)}
+.work-list li:last-child .work-item{border-bottom:1px solid var(--bark)}
+.wi-text,.wi-org,.wi-title{display:block}
 .wi-org{font-family:"Montserrat",sans-serif;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);font-weight:500}
 .wi-title{font-size:.9rem;color:var(--white);font-weight:500;margin-top:.18rem}
 .wi-right{display:flex;align-items:center;gap:.9rem;flex-shrink:0;margin-left:1rem}
@@ -219,12 +225,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
 .p-skills .inner{position:absolute;inset:0;padding:3rem;display:flex;flex-direction:column;justify-content:center}
 .p-skills h2{font-size:clamp(1.8rem,3.5vw,2.8rem);color:var(--white);margin-bottom:.25rem}
 .skills-cols{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:1.5rem}
-.skill-group h4{font-family:"Montserrat",sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:1rem;padding-bottom:.4rem;border-bottom:1px solid var(--bark);font-weight:600}
+/* A11Y: skill group titles are <h3> (was <h4>, which skipped a heading level) */
+.skill-group h3{font-family:"Montserrat",sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:1rem;padding-bottom:.4rem;border-bottom:1px solid var(--bark);font-weight:600}
 .skill-bar{margin-bottom:.85rem}
 .sb-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--sand);margin-bottom:.32rem;font-weight:300}
 .sb-track{height:1.5px;background:var(--bark);border-radius:1px}
 .sb-fill{height:1.5px;background:var(--orange);border-radius:1px;transform:scaleX(0);transform-origin:left;transition:transform 1.1s cubic-bezier(.4,0,.2,1)}
-.tools{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.tools{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem;list-style:none}
 
 /* CONTACT */
 .p-contact{background:var(--black)}
@@ -323,9 +330,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
 .m-meta{font-family:"Montserrat",sans-serif;font-size:.58rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:1.1rem;padding-bottom:1rem;border-bottom:1px solid var(--bark)}
 .m-desc{font-size:.8rem;color:var(--muted);font-weight:300;line-height:1.8;margin-bottom:1rem}
 .m-sec-head{font-family:"Montserrat",sans-serif;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:.5rem;font-weight:600}
+.m-list{list-style:none}
 .m-deliverable{font-size:.75rem;color:var(--sand);font-weight:300;padding:.18rem 0;display:flex;align-items:center;gap:.5rem}
 .m-deliverable::before{content:"";width:3px;height:3px;background:var(--orange);border-radius:50%;flex-shrink:0}
-.m-tools{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.m-tools{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem;list-style:none}
 @keyframes mOutL{to{opacity:0;transform:translateX(-45px)}}
 @keyframes mOutR{to{opacity:0;transform:translateX(45px)}}
 @keyframes mInR{from{opacity:0;transform:translateX(45px)}to{opacity:1;transform:translateX(0)}}
@@ -453,39 +461,97 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
   .p-contact .inner .site-footer{display:block}
 }
 
+/* ═══════════════════════════════════════════════════════════
+   ACCESSIBILITY (WCAG 2.2 AA) ADDITIONS
+   ═══════════════════════════════════════════════════════════ */
+
+/* Visually hidden, still available to screen readers */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Skip link */
+.skip-link{position:fixed;left:1rem;top:-5rem;z-index:10000;background:var(--orange);color:var(--black);padding:.7rem 1.1rem;font-family:"Montserrat",sans-serif;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:1rem}
+
+/* Visible keyboard focus */
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.cv-btn:focus-visible,.skip-link:focus-visible{outline-color:var(--white)}
+#langMenu button:focus-visible,.media-thumb:focus-visible{outline-offset:-2px}
+/* Non-interactive programmatic focus targets (main, headings) don't need a ring */
+#stage:focus,[tabindex="-1"]:focus{outline:none}
+
+/* Phone / WhatsApp links inside one contact row */
+.cl-num{color:inherit;text-decoration:none}
+.cl-num:hover,.cl-num:focus-visible{color:var(--orange);text-decoration:underline}
+
+/* Animation pause / play control (WCAG 2.2.2) */
+#motionBtn{position:fixed;top:2.5rem;right:14.5rem;z-index:101;width:28px;height:28px;padding:0;background:none;border:1px solid var(--bark);color:var(--sand);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .2s,color .2s}
+#motionBtn:hover{border-color:var(--orange);color:var(--orange)}
+#motionBtn svg{width:12px;height:12px;fill:currentColor;stroke:none;flex-shrink:0}
+@media(max-width:768px){#motionBtn{top:2.4rem;right:6rem}}
+
+/* Minimum readable text size (was 8-10px in many labels) */
+.tag,.scroll-hint,.section-label,.org-pill,.stat-item .lbl,.wi-org,.wi-tag,.cl-label,.availability,
+#langBtn,#langMenu button,.modal-cat-tag,.modal-count,.swipe-hint,.social-open-btn,.media-nav-count,
+.m-org,.m-meta,.m-sec-head,.site-footer,.skill-group h3,.cv-btn{font-size:.7rem}
+.src-badge{font-size:.65rem}
+.site-footer{opacity:1}
+@media(max-width:768px){.site-footer{opacity:1}}
+
+/* Badge colours with sufficient contrast for white text */
+.src-badge.yt{background:#cc0000}
+.src-badge.fb{background:#1558c0}
+
+/* Pause / reduced motion: applied by JS when the user clicks "Pause animations"
+   or their OS asks for reduced motion */
+html.motion-paused *,html.motion-paused *::before,html.motion-paused *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+html.motion-paused .p-hero h1 em,html.motion-paused .avail-dot{animation:none!important}
+html.motion-paused .logo-path{animation:none!important;stroke-dashoffset:0}
+html.motion-paused .logo-wordmark{animation:none!important;opacity:1}
+html.motion-paused .abong-logo g{display:none}
 </style>
 </head>
 <body>
 
-<div class="cursor" id="cursor"></div>
+<a class="skip-link" href="#stage">Skip to main content</a>
+
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<header>
 <div id="logo">B<em>.</em>ABONG</div>
-<div id="counter"><span id="cur">01</span> / 06</div>
+<div id="counter" aria-hidden="true"><span id="cur">01</span> / 06</div>
 <div id="langSwitch">
-  <button id="langBtn" aria-haspopup="true" aria-expanded="false">
+  <button type="button" id="langBtn" aria-expanded="false" aria-controls="langMenu">
     <span id="langBtnLabel">EN</span>
-    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg>
   </button>
-  <div id="langMenu" role="menu">
-    <button data-lang="en" role="menuitem">English</button>
-    <button data-lang="fr" role="menuitem">Français</button>
-    <button data-lang="sw" role="menuitem">Kiswahili</button>
-    <button data-lang="de" role="menuitem">Deutsch</button>
-    <button data-lang="pt" role="menuitem">Português</button>
+  <div id="langMenu">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="fr" lang="fr">Français</button>
+    <button type="button" data-lang="sw" lang="sw">Kiswahili</button>
+    <button type="button" data-lang="de" lang="de">Deutsch</button>
+    <button type="button" data-lang="pt" lang="pt">Português</button>
   </div>
 </div>
-<button class="arrow" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-<button class="arrow" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+<button type="button" id="motionBtn" title="Pause animations">
+  <svg id="motionIco" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>
+  <span id="motionLabel" class="sr-only">Pause animations</span>
+</button>
+</header>
+<nav id="sectionNav" aria-label="Sections">
+<button type="button" class="arrow" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg></button>
+<button type="button" class="arrow" id="next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
 <div id="nav">
-  <button class="dot active" data-i="0"></button>
-  <button class="dot" data-i="1"></button>
-  <button class="dot" data-i="2"></button>
-  <button class="dot" data-i="3"></button>
-  <button class="dot" data-i="4"></button>
-  <button class="dot" data-i="5"></button>
+  <button type="button" class="dot active" data-i="0" aria-current="true"></button>
+  <button type="button" class="dot" data-i="1"></button>
+  <button type="button" class="dot" data-i="2"></button>
+  <button type="button" class="dot" data-i="3"></button>
+  <button type="button" class="dot" data-i="4"></button>
+  <button type="button" class="dot" data-i="5"></button>
 </div>
+</nav>
+<div id="panelStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- KENTE PATTERN -->
-<svg width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
   <pattern id="kentePat" x="0" y="0" width="40" height="48" patternUnits="userSpaceOnUse">
     <rect x="0" y="0" width="40" height="3" fill="#f6af18" opacity="0.3"/>
     <polygon points="10,3 17,10 10,17 3,10" fill="none" stroke="#c8a96e" stroke-width="0.9" opacity="0.65"/>
@@ -505,23 +571,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
     <rect x="0" y="45" width="40" height="3" fill="#f6af18" opacity="0.3"/>
   </pattern>
 </defs></svg>
-<div class="edge-strip left"><svg preserveAspectRatio="xMidYMid slice"><rect width="100%" height="100%" fill="url(#kentePat)"/></svg></div>
-<div class="edge-strip right"><svg preserveAspectRatio="xMidYMid slice"><rect width="100%" height="100%" fill="url(#kentePat)"/></svg></div>
+<div class="edge-strip left" aria-hidden="true"><svg preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="100%" height="100%" fill="url(#kentePat)"/></svg></div>
+<div class="edge-strip right" aria-hidden="true"><svg preserveAspectRatio="xMidYMid slice" focusable="false"><rect width="100%" height="100%" fill="url(#kentePat)"/></svg></div>
 
 <!-- STAGE -->
-<div id="stage">
+<main id="stage" tabindex="-1">
 
 <!-- PANEL 1: HERO -->
-<div class="panel p-hero">
-  <canvas id="heroFractal" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
-  <svg class="grid-lines" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600">
+<section class="panel p-hero" aria-labelledby="h-hero">
+  <canvas id="heroFractal" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+  <svg class="grid-lines" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 800 600" aria-hidden="true" focusable="false">
     <line x1="0" y1="150" x2="800" y2="150"/><line x1="0" y1="300" x2="800" y2="300"/>
     <line x1="0" y1="450" x2="800" y2="450"/><line x1="200" y1="0" x2="200" y2="600"/>
     <line x1="400" y1="0" x2="400" y2="600"/><line x1="600" y1="0" x2="600" y2="600"/>
   </svg>
-  <div class="accent-block"></div>
-  <div class="hero-mark-wrap">
-    <svg class="hero-mark" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <div class="accent-block" aria-hidden="true"></div>
+  <div class="hero-mark-wrap" aria-hidden="true">
+    <svg class="hero-mark" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" focusable="false">
       <g>
         <animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="28s" repeatCount="indefinite"/>
         <polygon points="60,4 116,60 60,116 4,60" fill="none" stroke="#f6af18" stroke-width="1.8"/>
@@ -541,11 +607,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
   <div class="hero-content">
     <div class="tag anim-1">Communications &middot; Creative &middot; Strategy</div>
     <div class="name-block">
-      <h1 class="anim-2">Stories<br>that <em>move</em><br>people.</h1>
+      <h1 class="anim-2" id="h-hero">Stories<br>that <em>move</em><br>people.</h1>
       <p class="sub anim-3">Strategic communications, content creation &amp; creative consulting for NGOs, development organisations &amp; brands.</p>
-      <button class="cta anim-4" onclick="goTo(1)">
+      <button type="button" class="cta anim-4" onclick="goTo(1)">
         Explore my work
-        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
       </button>
     </div>
     <div class="scroll-hint anim-5"><div class="line"></div>Use arrows or keys to navigate</div>
@@ -554,28 +620,28 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
     <div class="bignum">11<span style="color:var(--orange)">+</span></div>
     <div class="yrs"><span>Years</span><br>across Uganda &amp; beyond</div>
   </div>
-</div>
+</section>
 
 <!-- PANEL 2: ABOUT -->
-<div class="panel p-about">
+<section class="panel p-about" aria-labelledby="h-about" inert>
   <div class="inner">
     <div class="section-label anim-1">About</div>
-    <h2 class="anim-2">Newsroom trained.<br><em>Mission driven.</em></h2>
+    <h2 class="anim-2" id="h-about">Newsroom trained.<br><em>Mission driven.</em></h2>
     <p class="anim-3">I am a communications specialist with roots in the newsroom and a career built across Uganda&rsquo;s water, conservation and development sectors. I bring a journalist&rsquo;s instinct for the right story at the right moment &mdash; and a designer&rsquo;s eye for making it land.</p>
     <p class="anim-4">From breaking news to brand strategy, annual reports to short documentaries, I turn complex missions into clear, compelling human stories. Now pivoting to remote consulting, I help organisations communicate with clarity, creativity and cultural resonance.</p>
-    <div class="orgs anim-5" id="aboutPills">
-      <div class="org-pill">NWSC</div>
-      <div class="org-pill">Nature Uganda</div>
-      <div class="org-pill">Plan International</div>
-      <div class="org-pill">ACAV</div>
-      <div class="org-pill">YWP Uganda</div>
-      <div class="org-pill">Vision Group</div>
-      <div class="org-pill">VSO</div>
-      <div class="org-pill">Fields Of Life</div>
-      <div class="org-pill">M Toxicology</div>
-    </div>
+    <ul class="orgs anim-5" id="aboutPills" role="list">
+      <li class="org-pill">NWSC</li>
+      <li class="org-pill">Nature Uganda</li>
+      <li class="org-pill">Plan International</li>
+      <li class="org-pill">ACAV</li>
+      <li class="org-pill">YWP Uganda</li>
+      <li class="org-pill">Vision Group</li>
+      <li class="org-pill">VSO</li>
+      <li class="org-pill">Fields Of Life</li>
+      <li class="org-pill">M Toxicology</li>
+    </ul>
     <a class="cv-btn anim-5" href="BrianAbong_CV.pdf" download="BrianAbong_CV.pdf">
-      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Download CV
     </a>
   </div>
@@ -583,146 +649,143 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
     <div class="about-img-diamond">
       <img src="BAbong Profile-01.png" alt="Brian Abong" onerror="this.parentElement.innerHTML='<div style=\'display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:var(--bark);font-family:Montserrat,sans-serif;font-size:2rem;font-weight:700;color:var(--orange);opacity:.6\'>BA</div>'">
     </div>
-    <div class="stat-item"><div class="num" data-target="9" id="statOrgs">0</div><div class="lbl">Organisations</div></div>
-    <div class="stat-item"><div class="num" data-target="6" id="statSectors">0</div><div class="lbl">Sectors</div></div>
-    <div class="stat-item"><div class="num" data-target="11" id="statYears">0</div><div class="lbl">Years</div></div>
+    <div class="stat-item"><div class="num" data-target="9" id="statOrgs" aria-hidden="true">0</div><span class="sr-only">9+</span><div class="lbl">Organisations</div></div>
+    <div class="stat-item"><div class="num" data-target="6" id="statSectors" aria-hidden="true">0</div><span class="sr-only">6</span><div class="lbl">Sectors</div></div>
+    <div class="stat-item"><div class="num" data-target="11" id="statYears" aria-hidden="true">0</div><span class="sr-only">11+</span><div class="lbl">Years</div></div>
   </div>
-</div>
+</section>
 
 <!-- PANEL 3: SERVICES -->
-<div class="panel p-services">
+<section class="panel p-services" aria-labelledby="h-services" inert>
   <div class="inner">
     <div class="section-label anim-1">Services</div>
-    <h2 class="anim-2">What I bring<br><em>to the table</em></h2>
+    <h2 class="anim-2" id="h-services">What I bring<br><em>to the table</em></h2>
     <div class="services-grid">
       <div class="svc anim-3">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         <h3>Content &amp; Copywriting</h3>
         <p>News, features, press releases, web copy, annual reports and social media &mdash; crafted stories that reach the right audiences and drive action.</p>
       </div>
       <div class="svc anim-3">
-        <svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
         <h3>Visual &amp; Motion</h3>
         <p>Still &amp; motion graphics, animation, social media videos, short documentaries, infographics and exhibition materials that make your message impossible to ignore.</p>
       </div>
       <div class="svc anim-4">
-        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <h3>Web &amp; Digital</h3>
         <p>Website design and management, SEO-optimised content, social media strategy, management and digital presence across multiple platforms.</p>
       </div>
       <div class="svc anim-4">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         <h3>Strategy &amp; Training</h3>
         <p>Communications frameworks, staff capacity building, event management, exhibition coordination and visibility strategy for programmes.</p>
       </div>
     </div>
   </div>
-</div>
+</section>
 
 <!-- PANEL 4: WORK -->
-<div class="panel p-work">
+<section class="panel p-work" aria-labelledby="h-work" inert>
   <div class="inner">
     <div class="section-label anim-1">Selected Work</div>
-    <h2 class="anim-2">Projects &amp;<br><em>campaigns</em></h2>
-    <div class="work-list" id="workList">
-  <div class="work-item anim-4" data-work-index="4" onclick="openModal(4)">
-    <div><div class="wi-org">Various Clients</div><div class="wi-title">Creative Consultant</div></div>
-    <div class="wi-right"><div class="wi-tag">Print, Design &amp; Film</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
+    <h2 class="anim-2" id="h-work">Projects &amp;<br><em>campaigns</em></h2>
+    <ul class="work-list" id="workList" role="list">
+      <li class="anim-4">
+        <button type="button" class="work-item" data-work-index="4" onclick="openModal(4,this)">
+          <span class="wi-text"><span class="wi-org">Various Clients</span><span class="wi-title">Creative Consultant</span></span>
+          <span class="wi-right"><span class="wi-tag">Print, Design &amp; Film</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+      <li class="anim-2">
+        <button type="button" class="work-item" data-work-index="1" onclick="openModal(1,this)">
+          <span class="wi-text"><span class="wi-org">ACAV Uganda</span><span class="wi-title">SUIDAC Humanitarian Communications</span></span>
+          <span class="wi-right"><span class="wi-tag">Communications</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+      <li class="anim-5">
+        <button type="button" class="work-item" data-work-index="5" onclick="openModal(5,this)">
+          <span class="wi-text"><span class="wi-org">LocalWorks</span><span class="wi-title">EcoPrefab Digital Storytelling</span></span>
+          <span class="wi-right"><span class="wi-tag">Content Strategy</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+      <li class="anim-3">
+        <button type="button" class="work-item" data-work-index="2" onclick="openModal(2,this)">
+          <span class="wi-text"><span class="wi-org">Plan International Uganda</span><span class="wi-title">International Day of the Girl Child Campaign</span></span>
+          <span class="wi-right"><span class="wi-tag">Strategy</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+      <li class="anim-2">
+        <button type="button" class="work-item" data-work-index="0" onclick="openModal(0,this)">
+          <span class="wi-text"><span class="wi-org">National Water &amp; Sewerage Corporation</span><span class="wi-title">Digital Communications &amp; Website Management</span></span>
+          <span class="wi-right"><span class="wi-tag">Web &amp; Digital</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+      <li class="anim-3">
+        <button type="button" class="work-item" data-work-index="3" onclick="openModal(3,this)">
+          <span class="wi-text"><span class="wi-org">Nature Uganda</span><span class="wi-title">Conservation Communications</span></span>
+          <span class="wi-right"><span class="wi-tag">Digital &amp; Social Media</span><svg class="wi-arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </li>
+    </ul>
   </div>
-  <div class="work-item anim-2" data-work-index="1" onclick="openModal(1)">
-    <div><div class="wi-org">ACAV Uganda</div><div class="wi-title">SUIDAC Humanitarian Communications</div></div>
-    <div class="wi-right"><div class="wi-tag">Communications</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-  </div>
-  <div class="work-item anim-5" data-work-index="5" onclick="openModal(5)">
-    <div><div class="wi-org">LocalWorks</div><div class="wi-title">EcoPrefab Digital Storytelling</div></div>
-    <div class="wi-right"><div class="wi-tag">Content Strategy</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-  </div>
-  <div class="work-item anim-3" data-work-index="2" onclick="openModal(2)">
-    <div><div class="wi-org">Plan International Uganda</div><div class="wi-title">International Day of the Girl Child Campaign</div></div>
-    <div class="wi-right"><div class="wi-tag">Strategy</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-  </div>
-  <div class="work-item anim-2" data-work-index="0" onclick="openModal(0)">
-    <div><div class="wi-org">National Water &amp; Sewerage Corporation</div><div class="wi-title">Digital Communications &amp; Website Management</div></div>
-    <div class="wi-right"><div class="wi-tag">Web &amp; Digital</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-  </div>
-  <div class="work-item anim-3" data-work-index="3" onclick="openModal(3)">
-    <div><div class="wi-org">Nature Uganda</div><div class="wi-title">Conservation Communications</div></div>
-    <div class="wi-right"><div class="wi-tag">Digital &amp; Social Media</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-  </div>
-</div>
-  </div>
-</div>
-      <div class="work-item anim-3" data-work-index="2" onclick="openModal(2)">
-        <div><div class="wi-org">Plan International Uganda</div><div class="wi-title">International Day of the Girl Child Campaign</div></div>
-        <div class="wi-right"><div class="wi-tag">Strategy</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-      </div>
-      <div class="work-item anim-2" data-work-index="0" onclick="openModal(0)">
-        <div><div class="wi-org">National Water &amp; Sewerage Corporation</div><div class="wi-title">Digital Communications &amp; Website Management</div></div>
-        <div class="wi-right"><div class="wi-tag">Web &amp; Digital</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-      </div>
-      <div class="work-item anim-3" data-work-index="3" onclick="openModal(3)">
-        <div><div class="wi-org">Nature Uganda</div><div class="wi-title">Conservation Communications</div></div>
-        <div class="wi-right"><div class="wi-tag">Digital &amp; Social Media</div><svg class="wi-arr" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>
-      </div>
-    </div>
-  </div>
-</div>
+</section>
 
 <!-- PANEL 5: SKILLS -->
-<div class="panel p-skills">
+<section class="panel p-skills" aria-labelledby="h-skills" inert>
   <div class="inner">
     <div class="section-label anim-1">Toolkit</div>
-    <h2 class="anim-2">Skills &amp;<br><em>expertise</em></h2>
+    <h2 class="anim-2" id="h-skills">Skills &amp;<br><em>expertise</em></h2>
     <div class="skills-cols anim-3">
       <div class="skill-group">
-        <h4 data-skill-group="1">Communication</h4>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-0">News &amp; Feature Writing</span><span data-level="expert">Expert</span></div><div class="sb-track"><div class="sb-fill" data-w="0.96"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-1">Copywriting &amp; Editing</span><span data-level="expert">Expert</span></div><div class="sb-track"><div class="sb-fill" data-w="0.95"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-2">Social Media Management</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.90"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-3">Communications Strategy</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.87"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-4">Staff Training</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.83"></div></div></div>
+        <h3 data-skill-group="1">Communication</h3>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-0">News &amp; Feature Writing</span><span data-level="expert">Expert</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.96"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-1">Copywriting &amp; Editing</span><span data-level="expert">Expert</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.95"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-2">Social Media Management</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.90"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-3">Communications Strategy</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.87"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars1-4">Staff Training</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.83"></div></div></div>
       </div>
       <div class="skill-group">
-        <h4 data-skill-group="2">Creative &amp; Technical</h4>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-0">Graphic Design</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.88"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-1">Video Production &amp; Editing</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.84"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-2">Website Design &amp; Management</span><span data-level="advanced">Advanced</span></div><div class="sb-track"><div class="sb-fill" data-w="0.82"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-3">Photography</span><span data-level="proficient">Proficient</span></div><div class="sb-track"><div class="sb-fill" data-w="0.78"></div></div></div>
-        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-4">Event Management</span><span data-level="proficient">Proficient</span></div><div class="sb-track"><div class="sb-fill" data-w="0.76"></div></div></div>
+        <h3 data-skill-group="2">Creative &amp; Technical</h3>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-0">Graphic Design</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.88"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-1">Video Production &amp; Editing</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.84"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-2">Website Design &amp; Management</span><span data-level="advanced">Advanced</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.82"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-3">Photography</span><span data-level="proficient">Proficient</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.78"></div></div></div>
+        <div class="skill-bar"><div class="sb-label"><span data-bar="bars2-4">Event Management</span><span data-level="proficient">Proficient</span></div><div class="sb-track" aria-hidden="true"><div class="sb-fill" data-w="0.76"></div></div></div>
       </div>
     </div>
-    <div class="tools anim-4" id="skillPills">
-      <div class="org-pill">Adobe Suite</div><div class="org-pill">Canva</div>
-      <div class="org-pill">WordPress</div><div class="org-pill">CapCut</div>
-      <div class="org-pill">HTML/CSS</div><div class="org-pill">MailChimp</div>
-      <div class="org-pill">Hootsuite</div><div class="org-pill">MS Office</div>
-      <div class="org-pill">Google Analytics</div><div class="org-pill">Maya</div>
-    </div>
+    <ul class="tools anim-4" id="skillPills" role="list">
+      <li class="org-pill">Adobe Suite</li><li class="org-pill">Canva</li>
+      <li class="org-pill">WordPress</li><li class="org-pill">CapCut</li>
+      <li class="org-pill">HTML/CSS</li><li class="org-pill">MailChimp</li>
+      <li class="org-pill">Hootsuite</li><li class="org-pill">MS Office</li>
+      <li class="org-pill">Google Analytics</li><li class="org-pill">Maya</li>
+    </ul>
   </div>
-</div>
+</section>
 
 <!-- PANEL 6: CONTACT -->
-<div class="panel p-contact">
+<section class="panel p-contact" aria-labelledby="h-contact" inert>
   <div class="inner">
     <div class="section-label anim-1">Contact</div>
-    <h2 class="anim-2">Let&rsquo;s build<br>something <em>Awesome!</em></h2>
+    <h2 class="anim-2" id="h-contact">Let&rsquo;s build<br>something <em>Awesome!</em></h2>
     <p class="tagline anim-2">Open to remote contracts, consultancy and part-time roles.</p>
     <div class="contact-links anim-3">
       <a class="clink" href="mailto:abongbryan@yahoo.com">
-        <div class="cl-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div class="cl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
         <div><div class="cl-label">Email</div><div class="cl-val">abongbryan@yahoo.com</div></div>
       </a>
       <a class="clink" href="https://www.linkedin.com/in/brian-abong/" target="_blank" rel="noopener">
-        <div class="cl-ico"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
-        <div><div class="cl-label">LinkedIn</div><div class="cl-val">linkedin.com/in/brian-abong</div></div>
+        <div class="cl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+        <div><div class="cl-label">LinkedIn</div><div class="cl-val">linkedin.com/in/brian-abong<span class="sr-only" data-newtab></span></div></div>
       </a>
-      <a class="clink" href="https://wa.me/256741857948">
-        <div class="cl-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-        <div><div class="cl-label">WhatsApp &amp; Phone</div><div class="cl-val">+256 741 857 948 &nbsp;&middot;&nbsp; +256 760 370 866</div></div>
-      </a>
+      <div class="clink">
+        <div class="cl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+        <div><div class="cl-label">WhatsApp &amp; Phone</div><div class="cl-val"><a class="cl-num" href="https://wa.me/256741857948">+256 741 857 948</a> &nbsp;&middot;&nbsp; <a class="cl-num" href="tel:+256760370866">+256 760 370 866</a></div></div>
+      </div>
       <a class="clink" href="https://www.youtube.com/@brianabong8612" target="_blank" rel="noopener">
-        <div class="cl-ico"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="var(--black)" stroke="none"/></svg></div>
-        <div><div class="cl-label">YouTube Channel</div><div class="cl-val">Brian Abong</div></div>
+        <div class="cl-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="var(--black)" stroke="none"/></svg></div>
+        <div><div class="cl-label">YouTube Channel</div><div class="cl-val">Brian Abong<span class="sr-only" data-newtab></span></div></div>
       </a>
     </div>
     <div class="availability anim-4"><div class="avail-dot"></div>Available for new projects</div>
@@ -730,7 +793,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
   </div>
 
   <div class="logo-panel anim-3">
-    <svg class="abong-logo" viewBox="0 0 450 450" xmlns="http://www.w3.org/2000/svg">
+    <svg class="abong-logo" viewBox="0 0 450 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abong logo" focusable="false">
       <path id="logoPath" class="logo-path"
         d="M424.9,327.75c5.17,16.7,4.69,36.62-1.23,52.98
            M342.75,438.09c18.39,0,35.43-5.79,49.39-15.66
@@ -773,28 +836,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--black);font-fa
         </circle>
       </g>
     </svg>
-    <div class="logo-wordmark">ABONG</div>
+    <div class="logo-wordmark" aria-hidden="true">ABONG</div>
   </div>
-</div>
+</section>
 
-</div><!-- /stage -->
+</main><!-- /stage -->
 
 <!-- MODAL -->
-<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
-  <div class="modal-card">
+<div class="modal-overlay" id="modal" inert onclick="closeModalOutside(event)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="modal-header">
       <span class="modal-cat-tag" id="mTag"></span>
       <div class="modal-nav-group">
         <span class="modal-count" id="mCount"></span>
-        <button class="modal-nav-btn" onclick="navModal(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="modal-nav-btn" onclick="navModal(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="modal-nav-btn" id="mPrev" aria-label="Previous project" onclick="navModal(-1)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button type="button" class="modal-nav-btn" id="mNext" aria-label="Next project" onclick="navModal(1)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
-      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <button type="button" class="modal-close" id="mClose" aria-label="Close project details" onclick="closeModal()"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="modal-body">
       <div class="modal-visual" id="mVisual"></div>
       <div class="modal-info" id="mInfo"></div>
     </div>
+    <div class="sr-only" id="modalStatus" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 </div>
 
@@ -804,6 +868,61 @@ var cursor=document.getElementById("cursor");
 document.addEventListener("mousemove",function(e){cursor.style.left=e.clientX+"px";cursor.style.top=e.clientY+"px";});
 document.addEventListener("mousedown",function(){cursor.classList.add("big");});
 document.addEventListener("mouseup",function(){cursor.classList.remove("big");});
+
+// ══════════════════════════════════════════════════════════════
+// ACCESSIBILITY HELPERS
+// Strings for the accessibility features live here so no changes
+// are needed in the /lang/*.json files.
+// ══════════════════════════════════════════════════════════════
+var A11Y={
+  en:{skip:"Skip to main content",pause:"Pause animations",play:"Play animations",sectionsNav:"Sections",goTo:"Go to",
+      sections:["Home","About","Services","Work","Skills","Contact"],newTab:"(opens in a new tab)",language:"Language:",
+      close:"Close project details",prevProj:"Previous project",nextProj:"Next project",prevMedia:"Previous media",nextMedia:"Next media",swipe:"Swipe or tap arrows"},
+  fr:{skip:"Aller au contenu principal",pause:"Mettre les animations en pause",play:"Reprendre les animations",sectionsNav:"Sections",goTo:"Aller à",
+      sections:["Accueil","À propos","Services","Réalisations","Compétences","Contact"],newTab:"(s’ouvre dans un nouvel onglet)",language:"Langue :",
+      close:"Fermer les détails du projet",prevProj:"Projet précédent",nextProj:"Projet suivant",prevMedia:"Média précédent",nextMedia:"Média suivant",swipe:"Glissez ou touchez les flèches"},
+  sw:{skip:"Ruka hadi maudhui kuu",pause:"Sitisha uhuishaji",play:"Endelea na uhuishaji",sectionsNav:"Sehemu",goTo:"Nenda kwa",
+      sections:["Mwanzo","Kuhusu","Huduma","Kazi","Ujuzi","Mawasiliano"],newTab:"(inafunguka kwenye kichupo kipya)",language:"Lugha:",
+      close:"Funga maelezo ya mradi",prevProj:"Mradi uliotangulia",nextProj:"Mradi unaofuata",prevMedia:"Midia iliyotangulia",nextMedia:"Midia inayofuata",swipe:"Telezesha au gusa mishale"},
+  de:{skip:"Zum Hauptinhalt springen",pause:"Animationen pausieren",play:"Animationen abspielen",sectionsNav:"Abschnitte",goTo:"Gehe zu",
+      sections:["Start","Über mich","Leistungen","Projekte","Fähigkeiten","Kontakt"],newTab:"(öffnet in neuem Tab)",language:"Sprache:",
+      close:"Projektdetails schließen",prevProj:"Vorheriges Projekt",nextProj:"Nächstes Projekt",prevMedia:"Vorheriges Medium",nextMedia:"Nächstes Medium",swipe:"Wischen oder Pfeile antippen"},
+  pt:{skip:"Saltar para o conteúdo principal",pause:"Pausar animações",play:"Retomar animações",sectionsNav:"Secções",goTo:"Ir para",
+      sections:["Início","Sobre","Serviços","Trabalho","Competências","Contacto"],newTab:"(abre num novo separador)",language:"Idioma:",
+      close:"Fechar detalhes do projeto",prevProj:"Projeto anterior",nextProj:"Próximo projeto",prevMedia:"Média anterior",nextMedia:"Média seguinte",swipe:"Deslize ou toque nas setas"}
+};
+var LANG_FULL={en:"English",fr:"Français",sw:"Kiswahili",de:"Deutsch",pt:"Português"};
+function A(k){
+  var d=A11Y[currentLang]||A11Y.en;
+  return d[k]!==undefined?d[k]:A11Y.en[k];
+}
+// Escape text for use inside an HTML attribute; "plain" first decodes the &amp; used in project data
+function plain(s){return String(s==null?"":s).replace(/&amp;/g,"&");}
+function attr(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/'/g,"&#39;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+
+// ── Motion: pause / play (WCAG 2.2.2) + prefers-reduced-motion ──
+var reduceMq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+var motionPaused=!!(reduceMq&&reduceMq.matches);
+function setMotionLabel(){
+  var lbl=document.getElementById("motionLabel"), ico=document.getElementById("motionIco");
+  var txt=motionPaused?A("play"):A("pause");
+  if(lbl) lbl.textContent=txt;
+  var btn=document.getElementById("motionBtn"); if(btn) btn.setAttribute("title",txt);
+  if(ico) ico.innerHTML=motionPaused
+    ?'<polygon points="7,4 20,12 7,20"/>'
+    :'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>';
+}
+function setMotionPaused(p){
+  motionPaused=p;
+  document.documentElement.classList.toggle("motion-paused",p);
+  document.querySelectorAll("svg").forEach(function(s){
+    if(p&&s.pauseAnimations) s.pauseAnimations();
+    else if(!p&&s.unpauseAnimations) s.unpauseAnimations();
+  });
+  setMotionLabel();
+  if(!p&&window.__fractalResume) window.__fractalResume();
+}
+document.documentElement.classList.toggle("motion-paused",motionPaused);
 
 // ══════════════════════════════════════════════════════════════
 // I18N — lightweight multilingual engine
@@ -846,9 +965,12 @@ function setLang(code){
     document.documentElement.setAttribute("lang", code);
     document.getElementById("langBtnLabel").textContent=LANG_NAMES[code];
     document.querySelectorAll("#langMenu button").forEach(function(b){
-      b.classList.toggle("active", b.dataset.lang===code);
+      var on=b.dataset.lang===code;
+      b.classList.toggle("active", on);
+      if(on) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");
     });
     applyTranslations(t);
+    applyA11yLabels();
     // If a project modal is open, re-render it in the new language
     if(document.getElementById("modal").classList.contains("open")){
       renderModal(curProj,null);
@@ -937,7 +1059,6 @@ function applyTranslations(t){
   });
 
   // WORK
-   // WORK
   var workLabel=document.querySelector(".p-work .section-label");
   if(workLabel) workLabel.textContent=t.work.label;
   var workH2=document.querySelector(".p-work h2");
@@ -992,6 +1113,20 @@ function applyTranslations(t){
   document.title=t.meta.title;
 }
 
+// Accessibility labels that depend on the active language
+function applyA11yLabels(){
+  var skip=document.querySelector(".skip-link"); if(skip) skip.textContent=A("skip");
+  var sn=document.getElementById("sectionNav"); if(sn) sn.setAttribute("aria-label",A("sectionsNav"));
+  var names=A("sections");
+  dots.forEach(function(d,i){ d.setAttribute("aria-label",A("goTo")+" "+names[i]); });
+  langBtn.setAttribute("aria-label",A("language")+" "+LANG_NAMES[currentLang]+" ("+LANG_FULL[currentLang]+")");
+  setMotionLabel();
+  var mc=document.getElementById("mClose"); if(mc) mc.setAttribute("aria-label",A("close"));
+  var mp=document.getElementById("mPrev"); if(mp) mp.setAttribute("aria-label",A("prevProj"));
+  var mn=document.getElementById("mNext"); if(mn) mn.setAttribute("aria-label",A("nextProj"));
+  document.querySelectorAll("[data-newtab]").forEach(function(el){ el.textContent=" "+A("newTab"); });
+}
+
 // ── SLIDE NAVIGATION ──
 var cur=0,total=6;
 var stage=document.getElementById("stage");
@@ -1011,15 +1146,35 @@ function sendPanelView(i){
  }
 }
 
+function announcePanel(){
+  var st=document.getElementById("panelStatus");
+  var panel=document.querySelectorAll(".panel")[cur];
+  var h=panel&&panel.querySelector("h1,h2");
+  if(st&&h) st.textContent=h.textContent.replace(/\s+/g," ").trim()+", "+(cur+1)+" / "+total;
+}
+
 function goTo(n){
   if(n<0||n>=total)return;
   var panels=document.querySelectorAll(".panel");
+  var hadFocus=panels[cur].contains(document.activeElement)&&document.activeElement!==document.body;
   panels[cur].classList.remove("panel-entered");
   resetPills(panels[cur]);
   cur=n;
+  // A11Y: only the visible panel is focusable / readable by assistive tech
+  panels.forEach(function(p,i){
+    if(i===cur) p.removeAttribute("inert"); else p.setAttribute("inert","");
+  });
   stage.style.transform="translateX(calc(-"+(100/6*cur)+"% ))";
-  dots.forEach(function(d,i){d.classList.toggle("active",i===cur);});
+  dots.forEach(function(d,i){
+    d.classList.toggle("active",i===cur);
+    if(i===cur) d.setAttribute("aria-current","true"); else d.removeAttribute("aria-current");
+  });
   curEl.textContent=String(cur+1).padStart(2,"0");
+  announcePanel();
+  if(hadFocus){
+    var hd=panels[cur].querySelector("h1,h2");
+    if(hd){hd.setAttribute("tabindex","-1");hd.focus({preventScroll:true});}
+  }
   sendPanelView(cur);
   setTimeout(function(){
     panels[cur].classList.add("panel-entered");
@@ -1067,6 +1222,12 @@ dots.forEach(function(d){d.addEventListener("click",function(){goTo(+d.dataset.i
 // ── LANGUAGE SWITCHER UI ──
 var langBtn=document.getElementById("langBtn");
 var langMenu=document.getElementById("langMenu");
+function closeLangMenu(returnFocus){
+  langMenu.classList.remove("open");
+  langBtn.classList.remove("open");
+  langBtn.setAttribute("aria-expanded","false");
+  if(returnFocus) langBtn.focus();
+}
 langBtn.addEventListener("click",function(e){
   e.stopPropagation();
   var isOpen=langMenu.classList.toggle("open");
@@ -1076,16 +1237,35 @@ langBtn.addEventListener("click",function(e){
 document.querySelectorAll("#langMenu button").forEach(function(b){
   b.addEventListener("click",function(){
     setLang(b.dataset.lang);
-    langMenu.classList.remove("open");
-    langBtn.classList.remove("open");
+    closeLangMenu(true);
   });
 });
 document.addEventListener("click",function(e){
   if(!langMenu.contains(e.target) && e.target!==langBtn){
-    langMenu.classList.remove("open");
-    langBtn.classList.remove("open");
+    closeLangMenu(false);
   }
 });
+var langSwitchEl=document.getElementById("langSwitch");
+langSwitchEl.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && langMenu.classList.contains("open")){
+    e.stopPropagation();
+    closeLangMenu(true);
+  }
+});
+langSwitchEl.addEventListener("focusout",function(e){
+  if(e.relatedTarget && !langSwitchEl.contains(e.relatedTarget)) closeLangMenu(false);
+});
+
+// ── MOTION BUTTON ──
+document.getElementById("motionBtn").addEventListener("click",function(){setMotionPaused(!motionPaused);});
+if(reduceMq){
+  var onReduceChange=function(e){setMotionPaused(e.matches);};
+  if(reduceMq.addEventListener) reduceMq.addEventListener("change",onReduceChange);
+  else if(reduceMq.addListener) reduceMq.addListener(onReduceChange);
+}
+setMotionPaused(motionPaused);
+
+applyA11yLabels();
 setLang(detectInitialLang());
 
 document.addEventListener("keydown",function(e){
@@ -1160,11 +1340,26 @@ var projects=[
 
 var curProj=0,curMedia=0,isTrans=false;
 var modalTouchX=0;
+var lastFocusEl=null;
 
-function openModal(i){
+// A11Y: make everything behind the modal inert while it is open (acts as a focus trap)
+function setBackgroundInert(on){
+  Array.prototype.forEach.call(document.body.children,function(el){
+    if(el.id==="modal"||el.tagName==="SCRIPT"||el.tagName==="STYLE")return;
+    if(on) el.setAttribute("inert",""); else el.removeAttribute("inert");
+  });
+}
+
+function openModal(i,trigger){
+  lastFocusEl=trigger||document.activeElement;
   curProj=i;curMedia=0;
   try{ renderModal(i,null); }catch(err){ console.error("renderModal failed:",err); }
-  document.getElementById("modal").classList.add("open");
+  var modal=document.getElementById("modal");
+  modal.removeAttribute("inert");
+  setBackgroundInert(true);
+  modal.classList.add("open");
+  var closeBtn=document.getElementById("mClose");
+  if(closeBtn) closeBtn.focus({preventScroll:true});
   if (typeof gtag === "function") {
     gtag('event','select_content',{content_type:'project',item_id:projects[i].org.replace(/&amp;/g,'&')});
   }
@@ -1193,11 +1388,13 @@ function renderModal(i,enterCls){
   document.getElementById("mCount").textContent=String(i+1).padStart(2,"0")+" / "+String(projects.length).padStart(2,"0");
   renderVisual(p);
 
-  var outputsList=outputs.map(function(d){return "<div class='m-deliverable'>"+d+"</div>";}).join("");
-  var toolsHTML=p.tools.map(function(t){return "<span class='org-pill' style='font-size:.58rem;padding:.25rem .7rem;opacity:1'>"+t+"</span>";}).join("");
+  var outputsList=outputs.length
+    ?"<ul class='m-list' role='list'>"+outputs.map(function(d){return "<li class='m-deliverable'>"+d+"</li>";}).join("")+"</ul>"
+    :"";
+  var toolsHTML=p.tools.map(function(t){return "<li class='org-pill' style='font-size:.7rem;padding:.25rem .7rem;opacity:1'>"+t+"</li>";}).join("");
 
   var info="<div class='m-org'>"+org+"</div>"
-    +"<div class='m-title'>"+title+"</div>"
+    +"<h2 class='m-title' id='mTitle'>"+title+"</h2>"
     +"<div class='m-meta'>"+role+" &nbsp;&middot;&nbsp; "+year+"</div>"
     +block(sec.context,context)
     +block(sec.my_role,ptr.myRole)
@@ -1205,17 +1402,30 @@ function renderModal(i,enterCls){
     +block(sec.contribution,contribution)
     +block(sec.outcome,ptr.outcome)
     +(outputsList?"<div style='margin-bottom:.9rem'><div class='m-sec-head'>"+sec.deliverables+"</div>"+outputsList+"</div>":"")
-    +"<div><div class='m-sec-head'>"+sec.tools+"</div><div class='m-tools'>"+toolsHTML+"</div></div>";
+    +"<div><div class='m-sec-head'>"+sec.tools+"</div><ul class='m-tools' role='list'>"+toolsHTML+"</ul></div>";
 
   var mInfo=document.getElementById("mInfo");
   mInfo.innerHTML=info;
-  if(enterCls){mInfo.classList.add(enterCls);setTimeout(function(){mInfo.classList.remove(enterCls);},350);}
+  if(enterCls){
+    mInfo.classList.add(enterCls);setTimeout(function(){mInfo.classList.remove(enterCls);},350);
+    // A11Y: announce the newly shown project to screen readers
+    var st=document.getElementById("modalStatus"), ti=document.getElementById("mTitle");
+    if(st&&ti) st.textContent=ti.textContent+", "+(i+1)+" / "+projects.length;
+  }
 }
 function closeModal(){
   var vis=document.getElementById("mVisual");
   var iframes=vis.querySelectorAll("iframe");
   iframes.forEach(function(f){f.src=f.src;});
-  document.getElementById("modal").classList.remove("open");
+  var modal=document.getElementById("modal");
+  modal.classList.remove("open");
+  modal.setAttribute("inert","");
+  setBackgroundInert(false);
+  // A11Y: return focus to the item that opened the dialog
+  if(lastFocusEl && document.contains(lastFocusEl) && typeof lastFocusEl.focus==="function"){
+    lastFocusEl.focus({preventScroll:true});
+  }
+  lastFocusEl=null;
 }
 function closeModalOutside(e){if(e.target===document.getElementById("modal"))closeModal();}
 
@@ -1238,15 +1448,24 @@ function navModal(dir){
   },280);
 }
 
+function refocus(sel,had){
+  if(!had)return;
+  var el=document.querySelector(sel);
+  if(el) el.focus({preventScroll:true});
+}
 function navMedia(dir){
   var p=projects[curProj];if(!p.media||p.media.length<2)return;
+  var had=document.getElementById("mVisual").contains(document.activeElement);
   stopIframes();
   curMedia=(curMedia+dir+p.media.length)%p.media.length;
   renderVisual(p);
+  refocus(dir>0?"[data-media-next]":"[data-media-prev]",had);
 }
 function navMediaTo(i){
+  var had=document.getElementById("mVisual").contains(document.activeElement);
   stopIframes();
   curMedia=i;renderVisual(projects[curProj]);
+  refocus(".media-thumb.active",had);
 }
 function stopIframes(){
   var vis=document.getElementById("mVisual");
@@ -1268,7 +1487,7 @@ document.getElementById("modal").addEventListener("touchend",function(e){
 },{passive:true});
 
 function patternSVG(){
-  return "<svg xmlns='http://www.w3.org/2000/svg' class='media-ph-pat' preserveAspectRatio='xMidYMid slice'>"
+  return "<svg xmlns='http://www.w3.org/2000/svg' class='media-ph-pat' preserveAspectRatio='xMidYMid slice' aria-hidden='true' focusable='false'>"
     +"<defs><pattern id='mPat' x='0' y='0' width='26' height='26' patternUnits='userSpaceOnUse'>"
     +"<path d='M13,1L25,13L13,25L1,13Z' fill='none' stroke='#c8a96e' stroke-width='.8'/>"
     +"<circle cx='13' cy='13' r='1.5' fill='#c8a96e'/>"
@@ -1277,11 +1496,11 @@ function patternSVG(){
 }
 
 function srcIcon(type){
-  if(type==="yt")    return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='#f6af18'><path d='M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z'/><polygon points='9.75 15.02 15.5 12 9.75 8.98 9.75 15.02' fill='#0d0c0a' stroke='none'/></svg>";
-  if(type==="drive") return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='none' stroke='#1a73e8' stroke-width='1.5'><path d='M12 2L2 19h20L12 2z'/><path d='M2 19l5-9 5 9'/><path d='M22 19l-5-9-5 9'/></svg>";
-  if(type==="fb")    return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='#1877f2'><path d='M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'/></svg>";
-  if(type==="x")     return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='var(--white)'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.741-8.851L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z'/></svg>";
-  return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='none' stroke='var(--sand)' stroke-width='1.5'><rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.5' cy='8.5' r='1.5'/><polyline points='21 15 16 10 5 21'/></svg>";
+  if(type==="yt")    return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='#f6af18' aria-hidden='true' focusable='false'><path d='M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z'/><polygon points='9.75 15.02 15.5 12 9.75 8.98 9.75 15.02' fill='#0d0c0a' stroke='none'/></svg>";
+  if(type==="drive") return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='none' stroke='#1a73e8' stroke-width='1.5' aria-hidden='true' focusable='false'><path d='M12 2L2 19h20L12 2z'/><path d='M2 19l5-9 5 9'/><path d='M22 19l-5-9-5 9'/></svg>";
+  if(type==="fb")    return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='#1877f2' aria-hidden='true' focusable='false'><path d='M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'/></svg>";
+  if(type==="x")     return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='var(--white)' aria-hidden='true' focusable='false'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.741-8.851L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z'/></svg>";
+  return "<svg viewBox='0 0 24 24' class='media-thumb-ico' fill='none' stroke='var(--sand)' stroke-width='1.5' aria-hidden='true' focusable='false'><rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.5' cy='8.5' r='1.5'/><polyline points='21 15 16 10 5 21'/></svg>";
 }
 
 function badgeHTML(type){
@@ -1294,7 +1513,7 @@ function renderVisual(p){
   var mVisual=document.getElementById("mVisual");
   mVisual.classList.remove("media-drive");
   if(!p.media||p.media.length===0){
-    mVisual.innerHTML="<div class='media-ph' style='background:"+p.grad+"'>"
+    mVisual.innerHTML="<div class='media-ph' style='background:"+p.grad+"' aria-hidden='true'>"
       +patternSVG()
       +"<div class='media-ph-abbr'>"+p.abbr+"</div>"
       +"</div>";
@@ -1305,9 +1524,9 @@ function renderVisual(p){
 
   var swipeHint="";
   if(p.media.length>1){
-    swipeHint="<div class='swipe-hint'>"
-      +"<svg viewBox='0 0 24 24'><line x1='5' y1='12' x2='19' y2='12'/><polyline points='12 5 19 12 12 19'/></svg>"
-      +" Swipe or tap arrows"
+    swipeHint="<div class='swipe-hint' aria-hidden='true'>"
+      +"<svg viewBox='0 0 24 24' focusable='false'><line x1='5' y1='12' x2='19' y2='12'/><polyline points='12 5 19 12 12 19'/></svg>"
+      +" "+A("swipe")
       +"</div>";
   }
 
@@ -1317,24 +1536,26 @@ function renderVisual(p){
       var ac=i===curMedia?" active":"";
       var thumbContent=srcIcon(m.type||"img");
       if((m.type||"img")==="yt"&&m.id){
-        thumbContent="<img src='https://img.youtube.com/vi/"+m.id+"/default.jpg' alt='thumb'>";
+        thumbContent="<img src='https://img.youtube.com/vi/"+m.id+"/default.jpg' alt=''>";
       }
-      return "<div class='media-thumb"+ac+"' onclick='navMediaTo("+i+")'>"+thumbContent+"</div>";
+      var tl=attr(plain(m.label||m.caption||("#"+(i+1))));
+      return "<button type='button' class='media-thumb"+ac+"' aria-label='"+tl+"'"+(i===curMedia?" aria-current='true'":"")+" onclick='navMediaTo("+i+")'>"+thumbContent+"</button>";
     }).join("");
     navBar="<div class='media-nav'>"
-      +"<button class='media-nav-btn' onclick='navMedia(-1)'><svg viewBox='0 0 24 24'><polyline points='15 18 9 12 15 6'/></svg></button>"
+      +"<button type='button' class='media-nav-btn' data-media-prev aria-label='"+attr(A("prevMedia"))+"' onclick='navMedia(-1)'><svg viewBox='0 0 24 24' aria-hidden='true' focusable='false'><polyline points='15 18 9 12 15 6'/></svg></button>"
       +"<div class='media-thumbs'>"+thumbs+"</div>"
-      +"<span class='media-nav-count'>"+(curMedia+1)+" of "+p.media.length+"</span>"
-      +"<button class='media-nav-btn' onclick='navMedia(1)'><svg viewBox='0 0 24 24'><polyline points='9 18 15 12 9 6'/></svg></button>"
+      +"<span class='media-nav-count'>"+(curMedia+1)+" / "+p.media.length+"</span>"
+      +"<button type='button' class='media-nav-btn' data-media-next aria-label='"+attr(A("nextMedia"))+"' onclick='navMedia(1)'><svg viewBox='0 0 24 24' aria-hidden='true' focusable='false'><polyline points='9 18 15 12 9 6'/></svg></button>"
       +"</div>";
   }
 
   var mainHTML="";
+  var mediaTitle=attr(plain(item.label||item.caption||p.title));
 
   if(type==="yt"){
     var ytId=item.id;
     mainHTML="<div class='yt-iframe-wrap'>"
-      +"<iframe src='https://www.youtube-nocookie.com/embed/"+ytId+"?rel=0&modestbranding=1&playsinline=1' "
+      +"<iframe title='"+mediaTitle+"' src='https://www.youtube-nocookie.com/embed/"+ytId+"?rel=0&modestbranding=1&playsinline=1' "
       +"allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' "
       +"allowfullscreen></iframe>"
       +badgeHTML("yt")
@@ -1344,9 +1565,9 @@ function renderVisual(p){
     mVisual.classList.add("media-drive");
     var driveId=item.id;
     mainHTML="<div style='position:relative;width:100%;height:100%'>"
-      +"<iframe class='drive-frame' src='https://drive.google.com/file/d/"+driveId+"/preview' allowfullscreen></iframe>"
+      +"<iframe class='drive-frame' title='"+mediaTitle+"' src='https://drive.google.com/file/d/"+driveId+"/preview' allowfullscreen></iframe>"
       +badgeHTML("drive")
-      +"<a class='social-open-btn' href='https://drive.google.com/file/d/"+driveId+"/view' target='_blank' rel='noopener'>Open in Drive &#8599;</a>"
+      +"<a class='social-open-btn' href='https://drive.google.com/file/d/"+driveId+"/view' target='_blank' rel='noopener'>Open in Drive &#8599;<span class='sr-only'> "+A("newTab")+"</span></a>"
       +"</div>";
 
   } else if(type==="fb"){
@@ -1356,12 +1577,12 @@ function renderVisual(p){
       mainHTML="<div style='position:relative;width:100%;height:100%'>"
         +"<img class='modal-main-img' src='"+fbThumb+"' alt='"+(item.label||"Facebook Post")+"'>"
         +badgeHTML("fb")
-        +"<a class='social-open-btn' href='"+fbUrl+"' target='_blank' rel='noopener'>View on Facebook &#8599;</a>"
+        +"<a class='social-open-btn' href='"+fbUrl+"' target='_blank' rel='noopener'>View on Facebook &#8599;<span class='sr-only'> "+A("newTab")+"</span></a>"
         +"</div>";
     } else {
       mainHTML="<div style='position:relative;width:100%;height:100%;background:#0d0c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem'>"
-        +"<svg viewBox='0 0 24 24' style='width:40px;height:40px' fill='#1877f2'><path d='M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'/></svg>"
-        +"<a class='social-open-btn' href='"+fbUrl+"' target='_blank' rel='noopener'>View on Facebook &#8599;</a>"
+        +"<svg viewBox='0 0 24 24' style='width:40px;height:40px' fill='#1877f2' aria-hidden='true' focusable='false'><path d='M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z'/></svg>"
+        +"<a class='social-open-btn' href='"+fbUrl+"' target='_blank' rel='noopener'>View on Facebook &#8599;<span class='sr-only'> "+A("newTab")+"</span></a>"
         +"</div>";
     }
 
@@ -1372,17 +1593,17 @@ function renderVisual(p){
       mainHTML="<div style='position:relative;width:100%;height:100%'>"
         +"<img class='modal-main-img' src='"+xThumb+"' alt='"+(item.label||"X Post")+"'>"
         +badgeHTML("x")
-        +"<a class='social-open-btn' href='"+xUrl+"' target='_blank' rel='noopener'>View on X &#8599;</a>"
+        +"<a class='social-open-btn' href='"+xUrl+"' target='_blank' rel='noopener'>View on X &#8599;<span class='sr-only'> "+A("newTab")+"</span></a>"
         +"</div>";
     } else {
       mainHTML="<div style='position:relative;width:100%;height:100%;background:#0d0c0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem'>"
-        +"<svg viewBox='0 0 24 24' style='width:36px;height:36px' fill='var(--white)'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.741-8.851L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z'/></svg>"
-        +"<a class='social-open-btn' href='"+xUrl+"' target='_blank' rel='noopener'>View on X &#8599;</a>"
+        +"<svg viewBox='0 0 24 24' style='width:36px;height:36px' fill='var(--white)' aria-hidden='true' focusable='false'><path d='M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.741-8.851L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z'/></svg>"
+        +"<a class='social-open-btn' href='"+xUrl+"' target='_blank' rel='noopener'>View on X &#8599;<span class='sr-only'> "+A("newTab")+"</span></a>"
         +"</div>";
     }
 
   } else {
-    mainHTML="<img class='modal-main-img' src='"+(item.src||"")+"' alt='"+(item.caption||p.title)+"'>";
+    mainHTML="<img class='modal-main-img' src='"+(item.src||"")+"' alt='"+mediaTitle+"'>";
   }
 
   mVisual.innerHTML="<div class='modal-visual-inner' style='height:100%'>"+mainHTML+navBar+swipeHint+"</div>";
@@ -1392,8 +1613,11 @@ function renderVisual(p){
 // ── FRACTAL TREE ──
 (function(){
   var canvas=document.getElementById("heroFractal");if(!canvas)return;
-  var ctx=canvas.getContext("2d");var t=0;
-  function resize(){canvas.width=canvas.offsetWidth||window.innerWidth;canvas.height=canvas.offsetHeight||window.innerHeight;}
+  var ctx=canvas.getContext("2d");var t=0;var running=false;
+  function resize(){
+    canvas.width=canvas.offsetWidth||window.innerWidth;canvas.height=canvas.offsetHeight||window.innerHeight;
+    if(motionPaused&&!running)draw();
+  }
   function branch(x,y,angle,depth,len){
     if(depth<1)return;
     var sway=Math.sin(t*0.00085+depth*0.9)*0.18;
@@ -1415,8 +1639,14 @@ function renderVisual(p){
     branch(w*.38,h,-Math.PI/2-.1,4,len*.3);
     branch(w*.65,h,-Math.PI/2+.08,4,len*.3);
   }
-  function loop(){t++;draw();requestAnimationFrame(loop);}
-  resize();window.addEventListener("resize",resize);loop();
+  // A11Y: when motion is paused the tree is drawn once as a still image
+  function loop(){
+    if(motionPaused){running=false;draw();return;}
+    t++;draw();requestAnimationFrame(loop);
+  }
+  function start(){if(!running){running=true;requestAnimationFrame(loop);}}
+  window.__fractalResume=start;
+  resize();window.addEventListener("resize",resize);start();
 })();
 </script>
 </body>
